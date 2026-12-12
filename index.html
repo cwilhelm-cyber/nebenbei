@@ -428,10 +428,22 @@ function grade(i, heard) {
   let hit = 0;
   words.forEach(w => { const ok = said.has(norm(w.textContent)); w.classList.toggle("hit", ok); w.classList.toggle("miss", !ok); if (ok) hit++; });
   const pct = words.length ? hit / words.length : 0;
-  const ph = pct > .85 ? PHRASES["sehr-gut"] : pct > .5 ? PHRASES["gut"] : PHRASES["nochmal"];
-  if (ph) playFile(ph, 1);
   $("mic").innerHTML = pct > .85 ? "<b>Sehr gut!</b>" : pct > .5 ? "<b>Gut.</b> Die unterstrichenen Wörter nochmal üben." : "Hör nochmal genau hin und sprich langsam nach.";
-  return pct;
+  return {pct, missed: [...words].filter(w => w.classList.contains("miss")).map(w => w.textContent.replace(/[^A-Za-z']/g, "")).filter(Boolean)};
+}
+// Ruhige Rückmeldung nach dem Nachsprechen: erst Pause (Mikro gibt den Lautsprecher frei), dann langsam
+async function feedback(s, res, my) {
+  const ok = () => my === runId && playing;
+  const phr = (k, t) => PHRASES[k] ? playFile(PHRASES[k], .9) : speak(t, "de", .9);
+  await wait(900); if (!ok()) return;
+  if (res.pct > .85) { await phr("sehr-gut", "Sehr gut."); await wait(1200); return; }
+  await phr(res.pct > .5 ? "gut-nur-noch" : "achte-auf", res.pct > .5 ? "Gut. Nur noch:" : "Achte auf:"); if (!ok()) return;
+  await wait(400);
+  for (const w of res.missed.slice(0, 3)) { if (!ok()) return; await speak(w, "en", .75); await wait(500); }
+  if (!ok()) return;
+  await phr("nochmal-satz", "Nochmal der ganze Satz."); await wait(500); if (!ok()) return;
+  await (s.audio && s.audio.en ? playFile(s.audio.en, .85) : speak(s.english, "en", .75));
+  await wait(1800);
 }
 
 async function play() {
@@ -451,7 +463,7 @@ async function play() {
     else { await say(s, "english", "en", .9 * r); if (my !== runId) break;
       const ms = 1500 + s.english.split(" ").length * 550;
       const heard = await listen(s.english, ms);
-      if (heard !== null && my === runId) { grade(P.sentence, heard); await wait(1400); } else if (!micOn) await wait(300);
+      if (heard !== null && my === runId) { const res = grade(P.sentence, heard); await feedback(s, res, my); } else if (!micOn) await wait(300);
     }
     if (my !== runId || !playing) break;
     advance();
