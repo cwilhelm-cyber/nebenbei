@@ -307,8 +307,10 @@ let voices = {en:null, de:null};
 function pickVoices() {
   if (!synth) return;
   const all = synth.getVoices();
-  const bad = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Deranged|Good News|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Fred|Junior|Ralph|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy|Eloquence/i;
-  const score = v => (/Premium/i.test(v.name) ? 60 : 0) + (/Enhanced|Erweitert|verbessert/i.test(v.name) ? 45 : 0) + (/Natural|Neural/i.test(v.name) ? 35 : 0) + (v.localService ? 20 : -15) + (/Samantha|Ava|Allison|Daniel|Serena|Evan|Zoe|Nathan|Anna|Petra|Markus|Yannick|Helena/i.test(v.name) ? 10 : 0);
+  // Nur ruhige, natürliche Stimmen (Apple-Spaßstimmen wie Wobble, Glocken usw. fliegen raus)
+  const good = /Premium|Enhanced|Erweitert|verbessert|Siri|Natural|Neural|Samantha|Ava|Allison|Susan|Tom|Evan|Zoe|Nathan|Daniel|Serena|Kate|Oliver|Karen|Moira|Tessa|Anna|Petra|Markus|Yannick|Helena|Martin|Google|Microsoft/i;
+  const bad = { test: n => !good.test(n) || /Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley|Wobble|Fred|Junior|Ralph|Albert|Zarvox/i.test(n) };
+  const score = v => (/Premium/i.test(v.name) ? 60 : 0) + (/Enhanced|Erweitert|verbessert|Siri/i.test(v.name) ? 45 : 0) + (/Natural|Neural/i.test(v.name) ? 35 : 0) + (v.localService ? 20 : -15) + (/Samantha|Ava|Anna|Petra|Markus|Daniel/i.test(v.name) ? 10 : 0) + (/en-US|de-DE/i.test(v.lang) ? 5 : 0);
   const ok = re => all.filter(v => re.test(v.lang.replace("_", "-")) && !bad.test(v.name)).sort((a, b) => score(b) - score(a));
   const enL = ok(/^en-(US|GB|AU|IE)/i).length ? ok(/^en-(US|GB|AU|IE)/i) : ok(/^en/i), deL = ok(/^de-DE/i).length ? ok(/^de-DE/i) : ok(/^de/i);
   voices.en = enL.find(v => v.name === S.vEn) || enL[0] || null;
