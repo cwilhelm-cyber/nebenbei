@@ -273,7 +273,7 @@ function track(event, extra = {}) {
   if (!TRACK_URL || TRACK_URL.startsWith("__")) return;
   const body = JSON.stringify({tester: S.name || "ohne Namen", device: S.device, event, minutes: Math.round(S.minutes), ...extra,
     ua: /iPhone|iPad/.test(navigator.userAgent) ? "iPhone/iPad" : /Android/.test(navigator.userAgent) ? "Android" : "Computer"});
-  try { fetch(TRACK_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body, keepalive:true}); } catch {}
+  try { fetch(TRACK_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body, keepalive:true}).catch(() => {}); } catch {}
 }
 
 // ---------- Ansichten ----------
