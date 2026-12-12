@@ -136,7 +136,7 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:14px 16px;border
     <div class="step"><b>1 Dekodieren</b><span>Englisch hören, dann Wort für Wort auf Deutsch. So verstehst du, wie Englisch „denkt“.</span></div>
     <div class="step"><b>2 Aktiv hören</b><span>Englisch hören und die Übersetzung mitlesen. Drei Durchgänge.</span></div>
     <div class="step"><b>3 Passiv hören</b><span>Nur Englisch, einfach laufen lassen. Beim Fahren, Kochen, Spazieren.</span></div>
-    <div class="step"><b>4 Nachsprechen</b><span>Satz hören, laut nachsprechen. Das Handy hört auf Wunsch mit.</span></div>
+    <div class="step"><b>4 Nachsprechen</b><span>Satz hören, laut nachsprechen. Das Handy hört mit und zeigt, was gut war.</span></div>
   </div>
 
   <div class="links">
@@ -252,7 +252,7 @@ const PHASES = [
   {id:"decode", title:"Dekodieren", passes:1, hint:"Du hörst den Satz auf Englisch, dann Wort für Wort auf Deutsch, dann nochmal Englisch."},
   {id:"active", title:"Aktiv hören", passes:3, hint:"Englisch hören, die Wort-für-Wort-Übersetzung mitlesen oder mitdenken."},
   {id:"passive", title:"Passiv hören", passes:4, hint:"Nur Englisch. Einfach laufen lassen, du musst nicht zuhören."},
-  {id:"speak", title:"Nachsprechen", passes:1, hint:"Satz hören, dann laut nachsprechen. Tippe aufs Mikro, wenn das Handy mithören soll."}
+  {id:"speak", title:"Nachsprechen", passes:1, hint:"Satz hören, dann laut nachsprechen. Das Handy hört mit. Mit dem Mikro-Knopf schaltest du das aus."}
 ];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -334,7 +334,7 @@ if (synth) { pickVoices(); synth.onvoiceschanged = pickVoices; }
 
 // ---------- Spracherkennung (Nachsprechen) ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let micOn = false;
+let micOn = S.mic !== false; // Standard: an, Knopf schaltet aus
 
 // ---------- Spieler ----------
 let L = null, P = null, playing = false, runId = 0, wakeLock = null, playStart = 0;
@@ -408,7 +408,7 @@ function listen(expected, ms) {
     let heard = "", ended = false;
     const end = () => { if (ended) return; ended = true; try { rec.stop(); } catch {} res(heard); };
     rec.onresult = e => { heard = Array.from(e.results).map(r => r[0].transcript).join(" "); $("mic").innerHTML = `Ich höre: <b>${esc(heard)}</b>`; };
-    rec.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { micOn = false; addMicBtn(); $("mic").textContent = "Mikro nicht erlaubt. Einfach laut nachsprechen."; } end(); };
+    rec.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { micOn = false; addMicBtn(); $("mic").textContent = "Mikro nicht erlaubt. Einfach laut nachsprechen, es geht trotzdem weiter."; } end(); };
     rec.onend = end;
     $("mic").textContent = "Jetzt du …";
     try { rec.start(); } catch { end(); }
@@ -472,7 +472,7 @@ $("cPrev").addEventListener("click", () => { const w = playing; stop(); if (P.se
 $("cNext").addEventListener("click", () => { const w = playing; stop(); advance(); if (L && !$("player").hidden) { mark(); if (w) play(); } });
 $("cSpeed").addEventListener("click", () => {
   const b = $("cSpeed");
-  if (b.dataset.mode === "mic") { micOn = !micOn; addMicBtn(); $("mic").textContent = micOn ? "Mikro an: sprich nach jedem Satz nach." : ""; return; }
+  if (b.dataset.mode === "mic") { micOn = !micOn; S.mic = micOn; save(); addMicBtn(); $("mic").textContent = micOn ? "Mikro an: sprich nach jedem Satz nach." : ""; return; }
   S.rate = S.rate === 1 ? .8 : S.rate === .8 ? 1.15 : 1; save(); b.textContent = S.rate + "×";
 });
 $("pBack").addEventListener("click", () => { stop(); renderHome(); });
