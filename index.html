@@ -382,10 +382,10 @@ function setPlay(on) { playing = on; $("cPlay").innerHTML = on ? icPause : icPla
 // Fertige Audiodateien (z. B. Profi-Stimme) haben Vorrang: Satz-Feld "audio": {"en": "audio/en-001-01.mp3", "de": "..."}
 const AUDIO = new Audio();
 function playFile(src, rate) {
-  return new Promise(res => { let d = false; const fin = () => { if (!d) { d = true; res(); } };
-    AUDIO.muted = false; AUDIO.src = src; AUDIO.playbackRate = rate; AUDIO.onended = fin; AUDIO.onerror = fin; AUDIO.play().catch(fin); });
+  return new Promise(res => { let d = false; const fin = ok => { if (!d) { d = true; res(ok); } };
+    AUDIO.muted = false; AUDIO.src = src; AUDIO.playbackRate = rate; AUDIO.onended = () => fin(true); AUDIO.onerror = () => fin(false); AUDIO.play().catch(e => fin(e && e.name === "AbortError")); });
 }
-function say(s, field, lang, rate) { const f = s.audio && s.audio[lang + (field === "decoded" ? "" : "")]; return f ? playFile(f, S.rate) : speak(field === "decoded" ? s.decoded : s.english, lang, rate); }
+function say(s, field, lang, rate) { const f = s.audio && s.audio[lang + (field === "decoded" ? "" : "")]; return f ? playFile(f, S.rate).then(ok => ok ? 0 : speak(field === "decoded" ? s.decoded : s.english, lang, rate)) : speak(field === "decoded" ? s.decoded : s.english, lang, rate); }
 function speak(text, lang, rate) {
   return new Promise(res => {
     if (!synth) return setTimeout(res, 1200);
