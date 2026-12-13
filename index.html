@@ -390,7 +390,7 @@ function playFile(src, rate) {
   return new Promise(res => { let d = false; const fin = ok => { if (!d) { d = true; res(ok); } };
     AUDIO.muted = false; AUDIO.src = src; AUDIO.playbackRate = rate; AUDIO.onended = () => fin(true); AUDIO.onerror = () => fin(false); AUDIO.play().catch(e => fin(e && e.name === "AbortError")); });
 }
-function say(s, field, lang, rate) { const f = s.audio && s.audio[lang + (field === "decoded" ? "" : "")]; return f ? playFile(f, S.rate).then(ok => ok ? 0 : speak(field === "decoded" ? s.decoded : s.english, lang, rate)) : speak(field === "decoded" ? s.decoded : s.english, lang, rate); }
+function say(s, field, lang, rate) { const f = s.audio && s.audio[lang + (field === "decoded" ? "" : "")]; return f ? playFile(f, 1).then(ok => ok ? 0 : speak(field === "decoded" ? s.decoded : s.english, lang, rate)) : speak(field === "decoded" ? s.decoded : s.english, lang, rate); }
 function speak(text, lang, rate) {
   return new Promise(res => {
     if (!synth) return setTimeout(res, 1200);
@@ -434,7 +434,7 @@ function grade(i, heard) {
 // Ruhige Rückmeldung nach dem Nachsprechen: erst Pause (Mikro gibt den Lautsprecher frei), dann langsam
 async function feedback(s, res, my) {
   const ok = () => my === runId && playing;
-  const phr = (k, t) => PHRASES[k] ? playFile(PHRASES[k], .9) : speak(t, "de", .9);
+  const phr = (k, t) => PHRASES[k] ? playFile(PHRASES[k], 1) : speak(t, "de", .9);
   await wait(900); if (!ok()) return;
   if (res.pct > .85) { await phr("sehr-gut", "Sehr gut."); await wait(1200); return; }
   await phr(res.pct > .5 ? "gut-nur-noch" : "achte-auf", res.pct > .5 ? "Gut. Nur noch:" : "Achte auf:"); if (!ok()) return;
@@ -442,7 +442,7 @@ async function feedback(s, res, my) {
   for (const w of res.missed.slice(0, 3)) { if (!ok()) return; await speak(w, "en", .75); await wait(500); }
   if (!ok()) return;
   await phr("nochmal-satz", "Nochmal der ganze Satz."); await wait(500); if (!ok()) return;
-  await (s.audio && s.audio.en ? playFile(s.audio.en, .85) : speak(s.english, "en", .75));
+  await (s.audio && s.audio.en ? playFile(s.audio.en, 1) : speak(s.english, "en", .75));
   await wait(1800);
 }
 
