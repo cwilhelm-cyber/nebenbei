@@ -72,6 +72,14 @@ h2{font-size:22px;margin:30px 0 12px}
 .ph em{display:block;font-style:normal;font-weight:500;font-size:12px;margin-top:2px}
 .ph.cur{background:var(--koralle);border-color:var(--koralle);color:#1E1B2E}
 .ph.ok{color:var(--minze)}
+.card{background:var(--hl);border-radius:22px;padding:20px;margin-bottom:12px;text-align:center}
+.card .wd{font-family:var(--sora);font-size:clamp(40px,13vw,60px);font-weight:700;line-height:1;letter-spacing:.02em}
+.card .lt{color:var(--glut);font-size:22px;font-weight:700;margin-top:8px}
+.card .tp{color:var(--muted);font-size:15px;margin-top:6px}
+.card .ft{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--muted);font-weight:600}
+.card .ft b{color:var(--glut)}
+.card.info{text-align:left}
+.card.info h3{font-size:18px;color:var(--glut);margin-bottom:6px}
 .hint{font-size:14px;color:var(--muted);margin:0 2px 10px}
 .read{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px;max-height:calc(100dvh - 330px);min-height:240px;overflow-y:auto;scroll-behavior:smooth}
 .s{padding:10px 12px;border-radius:14px;transition:background .25s;cursor:pointer}
@@ -165,10 +173,11 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:14px 16px;border
   <div class="bar">
     <button class="back" id="pBack" aria-label="Zurück"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1><small id="pNum">Lektion 1</small><span id="pTitle"></span></h1>
-    <button class="ghost" id="toVoice3">Stimme</button>
+    <button class="ghost" id="cTempo" aria-label="Tempo">Normal</button>
   </div>
   <div class="phases" id="phases"></div>
   <p class="hint" id="pHint"></p>
+  <div class="card" id="card" hidden></div>
   <div class="read" id="read"></div>
   <div class="mic" id="mic"></div>
   <div class="ctl">
@@ -211,6 +220,7 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:14px 16px;border
     <button class="back" id="plBack" aria-label="Zurück"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1><small>9 Fragen, 1 Minute</small>Einstufung</h1>
   </div>
+  <p class="hint" id="plIntro" hidden>Bevor es losgeht: 9 kurze Fragen, damit wir wissen, wo du stehst. Einfach antippen, raten ist erlaubt.</p>
   <div class="panel">
     <div class="prog"><i id="plProg"></i></div>
     <div class="q" id="plQ"></div>
@@ -254,6 +264,8 @@ const TRACK_URL = "https://script.google.com/macros/s/AKfycbxBmkPZDWGLFHUYl9_cl6
 const LESSONS = [{"id": "en-001", "number": 1, "title": "Hallo, ich bin …", "level": "A1", "sentences": [{"english": "Hi, my name is Tom.", "decoded": "Hallo, mein Name ist Tom.", "meaning": "Hallo, ich heiße Tom.", "audio": {"en": "audio/en-001-01-en.mp3", "de": "audio/en-001-01-de.mp3"}}, {"english": "Nice to meet you.", "decoded": "Schön zu treffen dich.", "meaning": "Freut mich, dich kennenzulernen.", "audio": {"en": "audio/en-001-02-en.mp3", "de": "audio/en-001-02-de.mp3"}}, {"english": "Where are you from?", "decoded": "Wo bist du von?", "meaning": "Woher kommst du?", "audio": {"en": "audio/en-001-03-en.mp3", "de": "audio/en-001-03-de.mp3"}}, {"english": "I am from Germany.", "decoded": "Ich bin von Deutschland.", "meaning": "Ich komme aus Deutschland.", "audio": {"en": "audio/en-001-04-en.mp3", "de": "audio/en-001-04-de.mp3"}}, {"english": "I live in a small town near Munich.", "decoded": "Ich lebe in einer kleinen Stadt nahe München.", "meaning": "Ich wohne in einer Kleinstadt bei München.", "audio": {"en": "audio/en-001-05-en.mp3", "de": "audio/en-001-05-de.mp3"}}, {"english": "What do you do?", "decoded": "Was tust du tun?", "meaning": "Was machst du beruflich?", "audio": {"en": "audio/en-001-06-en.mp3", "de": "audio/en-001-06-de.mp3"}}, {"english": "I work with machines.", "decoded": "Ich arbeite mit Maschinen.", "meaning": "Ich arbeite mit Maschinen.", "audio": {"en": "audio/en-001-07-en.mp3", "de": "audio/en-001-07-de.mp3"}}, {"english": "How long have you been here?", "decoded": "Wie lange hast du gewesen hier?", "meaning": "Wie lange bist du schon hier?", "audio": {"en": "audio/en-001-08-en.mp3", "de": "audio/en-001-08-de.mp3"}}, {"english": "Just two days.", "decoded": "Nur zwei Tage.", "meaning": "Erst seit zwei Tagen.", "audio": {"en": "audio/en-001-09-en.mp3", "de": "audio/en-001-09-de.mp3"}}, {"english": "See you later!", "decoded": "Sehe dich später!", "meaning": "Bis später!", "audio": {"en": "audio/en-001-10-en.mp3", "de": "audio/en-001-10-de.mp3"}}], "checks": [{"prompt": "Was heißt: Nice to meet you?", "acceptedAnswers": ["freut mich", "schön dich", "schön sie", "kennenzulernen", "schön zu treffen"]}, {"prompt": "Was heißt: Where are you from?", "acceptedAnswers": ["woher", "wo kommst", "wo bist du von"]}, {"prompt": "Was heißt: See you later?", "acceptedAnswers": ["bis später", "bis dann", "sehe dich später"]}]}, {"id": "en-002", "number": 2, "title": "Im Café", "level": "A1", "sentences": [{"english": "Good morning, what can I get you?", "decoded": "Guten Morgen, was kann ich holen dir?", "meaning": "Guten Morgen, was darf es sein?", "audio": {"en": "audio/en-002-01-en.mp3", "de": "audio/en-002-01-de.mp3"}}, {"english": "I would like a coffee, please.", "decoded": "Ich würde mögen einen Kaffee, bitte.", "meaning": "Ich hätte gern einen Kaffee, bitte.", "audio": {"en": "audio/en-002-02-en.mp3", "de": "audio/en-002-02-de.mp3"}}, {"english": "With milk or black?", "decoded": "Mit Milch oder schwarz?", "meaning": "Mit Milch oder schwarz?", "audio": {"en": "audio/en-002-03-en.mp3", "de": "audio/en-002-03-de.mp3"}}, {"english": "With a little milk, no sugar.", "decoded": "Mit ein wenig Milch, kein Zucker.", "meaning": "Mit etwas Milch, ohne Zucker.", "audio": {"en": "audio/en-002-04-en.mp3", "de": "audio/en-002-04-de.mp3"}}, {"english": "Anything else?", "decoded": "Irgendetwas sonst?", "meaning": "Sonst noch etwas?", "audio": {"en": "audio/en-002-05-en.mp3", "de": "audio/en-002-05-de.mp3"}}, {"english": "Yes, a piece of that cake, please.", "decoded": "Ja, ein Stück von jenem Kuchen, bitte.", "meaning": "Ja, ein Stück von dem Kuchen, bitte.", "audio": {"en": "audio/en-002-06-en.mp3", "de": "audio/en-002-06-de.mp3"}}, {"english": "For here or to go?", "decoded": "Für hier oder zu gehen?", "meaning": "Zum Hiertrinken oder zum Mitnehmen?", "audio": {"en": "audio/en-002-07-en.mp3", "de": "audio/en-002-07-de.mp3"}}, {"english": "To go, please.", "decoded": "Zu gehen, bitte.", "meaning": "Zum Mitnehmen, bitte.", "audio": {"en": "audio/en-002-08-en.mp3", "de": "audio/en-002-08-de.mp3"}}, {"english": "That's six fifty.", "decoded": "Das ist sechs fünfzig.", "meaning": "Das macht sechs Euro fünfzig.", "audio": {"en": "audio/en-002-09-en.mp3", "de": "audio/en-002-09-de.mp3"}}, {"english": "Can I pay by card?", "decoded": "Kann ich zahlen mit Karte?", "meaning": "Kann ich mit Karte zahlen?", "audio": {"en": "audio/en-002-10-en.mp3", "de": "audio/en-002-10-de.mp3"}}, {"english": "Sure, here is your receipt.", "decoded": "Sicher, hier ist deine Quittung.", "meaning": "Klar, hier ist Ihr Beleg.", "audio": {"en": "audio/en-002-11-en.mp3", "de": "audio/en-002-11-de.mp3"}}, {"english": "Thank you, have a nice day!", "decoded": "Danke dir, habe einen schönen Tag!", "meaning": "Danke, schönen Tag noch!", "audio": {"en": "audio/en-002-12-en.mp3", "de": "audio/en-002-12-de.mp3"}}], "checks": [{"prompt": "Was heißt: I would like a coffee?", "acceptedAnswers": ["hätte gern", "möchte einen kaffee", "würde mögen", "gerne einen kaffee", "hätte gerne"]}, {"prompt": "Was heißt: to go?", "acceptedAnswers": ["mitnehmen", "zum mitnehmen", "to go"]}, {"prompt": "Was heißt: Can I pay by card?", "acceptedAnswers": ["mit karte", "karte zahlen", "kartenzahlung"]}]}, {"id": "en-003", "number": 3, "title": "Nach dem Weg fragen", "level": "A2", "sentences": [{"english": "Excuse me, can you help me?", "decoded": "Entschuldige mich, kannst du helfen mir?", "meaning": "Entschuldigung, können Sie mir helfen?", "audio": {"en": "audio/en-003-01-en.mp3", "de": "audio/en-003-01-de.mp3"}}, {"english": "I'm looking for the train station.", "decoded": "Ich bin suchend nach dem Zug-Bahnhof.", "meaning": "Ich suche den Bahnhof.", "audio": {"en": "audio/en-003-02-en.mp3", "de": "audio/en-003-02-de.mp3"}}, {"english": "Is it far from here?", "decoded": "Ist es weit von hier?", "meaning": "Ist es weit von hier?", "audio": {"en": "audio/en-003-03-en.mp3", "de": "audio/en-003-03-de.mp3"}}, {"english": "No, it's about ten minutes on foot.", "decoded": "Nein, es ist ungefähr zehn Minuten auf Fuß.", "meaning": "Nein, etwa zehn Minuten zu Fuß.", "audio": {"en": "audio/en-003-04-en.mp3", "de": "audio/en-003-04-de.mp3"}}, {"english": "Go straight ahead and turn left at the lights.", "decoded": "Gehe gerade voraus und drehe links an den Lichtern.", "meaning": "Geradeaus und an der Ampel links.", "audio": {"en": "audio/en-003-05-en.mp3", "de": "audio/en-003-05-de.mp3"}}, {"english": "Then take the second street on the right.", "decoded": "Dann nimm die zweite Straße auf der Rechten.", "meaning": "Dann die zweite Straße rechts.", "audio": {"en": "audio/en-003-06-en.mp3", "de": "audio/en-003-06-de.mp3"}}, {"english": "You can't miss it.", "decoded": "Du kannst nicht verfehlen es.", "meaning": "Sie können ihn nicht verfehlen.", "audio": {"en": "audio/en-003-07-en.mp3", "de": "audio/en-003-07-de.mp3"}}, {"english": "Is there a bus as well?", "decoded": "Ist dort ein Bus ebenso?", "meaning": "Fährt auch ein Bus?", "audio": {"en": "audio/en-003-08-en.mp3", "de": "audio/en-003-08-de.mp3"}}, {"english": "Yes, the number five stops right there.", "decoded": "Ja, die Nummer fünf hält direkt dort.", "meaning": "Ja, die Linie fünf hält genau dort.", "audio": {"en": "audio/en-003-09-en.mp3", "de": "audio/en-003-09-de.mp3"}}, {"english": "Thanks a lot, that's very kind of you.", "decoded": "Danke ein Haufen, das ist sehr freundlich von dir.", "meaning": "Vielen Dank, sehr nett von Ihnen.", "audio": {"en": "audio/en-003-10-en.mp3", "de": "audio/en-003-10-de.mp3"}}], "checks": [{"prompt": "Was heißt: on foot?", "acceptedAnswers": ["zu fuß", "auf fuß", "laufen"]}, {"prompt": "Was heißt: turn left at the lights?", "acceptedAnswers": ["ampel links", "links an der ampel", "links abbiegen"]}, {"prompt": "Was heißt: train station?", "acceptedAnswers": ["bahnhof"]}]}];
 const PLACEMENT = [{"id": 1, "level": "A1", "prompt": "„Where are you from?“ heißt …", "options": ["Woher kommst du?", "Wo bist du?", "Wohin gehst du?"], "correctIndex": 0}, {"id": 2, "level": "A1", "prompt": "Was passt? „I ___ a coffee, please.“", "options": ["would like", "am like", "liking"], "correctIndex": 0}, {"id": 3, "level": "A1", "prompt": "„See you later!“ heißt …", "options": ["Bis später!", "Schau mal!", "Zu spät!"], "correctIndex": 0}, {"id": 4, "level": "A2", "prompt": "Was passt? „Yesterday I ___ to the station.“", "options": ["go", "went", "gone"], "correctIndex": 1}, {"id": 5, "level": "A2", "prompt": "„Turn left at the lights“ heißt …", "options": ["An der Ampel links abbiegen", "Licht links ausmachen", "Links beim Licht warten"], "correctIndex": 0}, {"id": 6, "level": "A2", "prompt": "Was passt? „How long ___ you lived here?“", "options": ["do", "are", "have"], "correctIndex": 2}, {"id": 7, "level": "B1", "prompt": "Was passt? „If I ___ more time, I would travel.“", "options": ["have", "had", "will have"], "correctIndex": 1}, {"id": 8, "level": "B1", "prompt": "„I'm looking forward to it“ heißt …", "options": ["Ich freue mich darauf", "Ich schaue nach vorne", "Ich suche es"], "correctIndex": 0}, {"id": 9, "level": "B1", "prompt": "Was passt? „The meeting was ___ because of the strike.“", "options": ["called off", "called up", "called in"], "correctIndex": 0}];
 const PHRASES = {"achte-auf": "audio/phrase-achte-auf.mp3", "gut-nur-noch": "audio/phrase-gut-nur-noch.mp3", "gut": "audio/phrase-gut.mp3", "jetzt-du": "audio/phrase-jetzt-du.mp3", "nochmal-satz": "audio/phrase-nochmal-satz.mp3", "nochmal": "audio/phrase-nochmal.mp3", "prima": "audio/phrase-prima.mp3", "sehr-gut": "audio/phrase-sehr-gut.mp3", "weiter": "audio/phrase-weiter.mp3"};
+const SAY = {"a": {"laut": "ə", "tipp": "kurz und schwach, fast verschluckt"}, "about": {"laut": "ə-baut"}, "ahead": {"laut": "ə-hedd"}, "am": {"laut": "äm"}, "and": {"laut": "änd", "tipp": "Mund weit auf beim ä"}, "anything": {"laut": "ä-ni-ßing", "tipp": "th: Zungenspitze leicht zwischen die Zähne, nur Luft durchblasen."}, "are": {"laut": "ahr", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "as": {"laut": "äs"}, "at": {"laut": "ät"}, "been": {"laut": "biin"}, "black": {"laut": "bläck"}, "bus": {"laut": "bass", "tipp": "das u klingt wie ein kurzes a"}, "by": {"laut": "bai"}, "cake": {"laut": "keik", "tipp": "geschrieben a, gesprochen ei"}, "can": {"laut": "kän"}, "can't": {"laut": "känt"}, "card": {"laut": "kahrd", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "coffee": {"laut": "kaa-fi"}, "day": {"laut": "dei"}, "days": {"laut": "deis"}, "do": {"laut": "duu"}, "else": {"laut": "els"}, "excuse": {"laut": "ex-kjuus"}, "far": {"laut": "fahr", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "fifty": {"laut": "fif-ti"}, "five": {"laut": "faiw", "tipp": "v: wie deutsches W, Oberzähne auf die Unterlippe."}, "foot": {"laut": "futt", "tipp": "kurzes u, kein langes"}, "for": {"laut": "for", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "from": {"laut": "fromm"}, "germany": {"laut": "dschör-mə-ni", "tipp": "G wie in Dschungel"}, "get": {"laut": "gett"}, "go": {"laut": "gou", "tipp": "o gleitet zu u"}, "good": {"laut": "gudd"}, "have": {"laut": "häw", "tipp": "v: wie deutsches W, Oberzähne auf die Unterlippe."}, "help": {"laut": "help"}, "here": {"laut": "hiir", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "hi": {"laut": "hai"}, "how": {"laut": "hau"}, "i": {"laut": "ai", "tipp": "das englische I klingt wie „ai“"}, "i'm": {"laut": "aim"}, "in": {"laut": "inn"}, "is": {"laut": "is", "tipp": "weiches s"}, "it": {"laut": "itt"}, "it's": {"laut": "its"}, "just": {"laut": "dschast", "tipp": "u klingt wie kurzes a"}, "kind": {"laut": "kaind", "tipp": "i klingt wie „ai“"}, "later": {"laut": "lei-ter"}, "left": {"laut": "left"}, "lights": {"laut": "laits", "tipp": "gh ist stumm"}, "like": {"laut": "laik", "tipp": "i klingt wie „ai“"}, "little": {"laut": "lit-təl"}, "live": {"laut": "liw", "tipp": "v: wie deutsches W, Oberzähne auf die Unterlippe."}, "long": {"laut": "long"}, "looking": {"laut": "lu-king"}, "lot": {"laut": "lott"}, "machines": {"laut": "mə-schiins", "tipp": "ch wie sch"}, "me": {"laut": "mii"}, "meet": {"laut": "miit", "tipp": "doppeltes e = langes i"}, "milk": {"laut": "milk"}, "minutes": {"laut": "mi-nits"}, "miss": {"laut": "miss"}, "morning": {"laut": "mor-ning", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "munich": {"laut": "mjuu-nick", "tipp": "englischer Name für München"}, "my": {"laut": "mai"}, "name": {"laut": "neim", "tipp": "a klingt wie „ei“"}, "near": {"laut": "niir", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "nice": {"laut": "nais", "tipp": "i klingt wie „ai“, c wie s"}, "no": {"laut": "nou"}, "number": {"laut": "nam-ber", "tipp": "u klingt wie kurzes a"}, "of": {"laut": "ow", "tipp": "f klingt wie w"}, "on": {"laut": "onn"}, "or": {"laut": "or", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "pay": {"laut": "pei"}, "piece": {"laut": "piis"}, "please": {"laut": "pliis", "tipp": "weiches s am Ende"}, "receipt": {"laut": "ri-siit", "tipp": "p ist stumm"}, "right": {"laut": "rait", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals. gh ist stumm."}, "second": {"laut": "sek-ənd"}, "see": {"laut": "sii"}, "six": {"laut": "six"}, "small": {"laut": "smool", "tipp": "s und m zusammen, kein sch"}, "station": {"laut": "stei-schən", "tipp": "s-t getrennt, kein scht"}, "stops": {"laut": "stopps", "tipp": "s-t getrennt, kein scht"}, "straight": {"laut": "streit", "tipp": "s-t getrennt, gh ist stumm"}, "street": {"laut": "striit", "tipp": "s-t getrennt, kein scht"}, "sugar": {"laut": "schu-ger", "tipp": "s klingt hier wie sch"}, "sure": {"laut": "schuur", "tipp": "s klingt hier wie sch"}, "take": {"laut": "teik"}, "ten": {"laut": "tenn"}, "thank": {"laut": "ßänk", "tipp": "th: Zungenspitze leicht zwischen die Zähne, nur Luft durchblasen."}, "thanks": {"laut": "ßänks", "tipp": "th: Zungenspitze leicht zwischen die Zähne, nur Luft durchblasen."}, "that": {"laut": "dhät", "tipp": "th: Zungenspitze leicht zwischen die Zähne, dann sanft summen."}, "that's": {"laut": "dhäts", "tipp": "th: Zungenspitze leicht zwischen die Zähne, dann sanft summen."}, "the": {"laut": "dhə", "tipp": "th: Zungenspitze leicht zwischen die Zähne, dann sanft summen."}, "then": {"laut": "dhen", "tipp": "th: Zungenspitze leicht zwischen die Zähne, dann sanft summen."}, "there": {"laut": "dhär", "tipp": "th: Zungenspitze leicht zwischen die Zähne, dann sanft summen."}, "to": {"laut": "tu"}, "tom": {"laut": "tomm"}, "town": {"laut": "taun"}, "train": {"laut": "trein", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "turn": {"laut": "törn", "tipp": "r: Zunge nach hinten biegen, nicht rollen und nicht im Hals."}, "two": {"laut": "tuu", "tipp": "w ist stumm"}, "very": {"laut": "wä-ri", "tipp": "v: wie deutsches W, Oberzähne auf die Unterlippe."}, "well": {"laut": "well", "tipp": "w: Lippen rund wie zum Pfeifen, kein deutsches W."}, "what": {"laut": "wott", "tipp": "w: Lippen rund wie zum Pfeifen, kein deutsches W."}, "where": {"laut": "wär", "tipp": "w: Lippen rund wie zum Pfeifen, kein deutsches W."}, "with": {"laut": "wiß", "tipp": "w: Lippen rund wie zum Pfeifen, kein deutsches W. th: Zungenspitze leicht zwischen die Zähne, nur Luft durchblasen."}, "work": {"laut": "wörk", "tipp": "w: Lippen rund wie zum Pfeifen, kein deutsches W."}, "would": {"laut": "wudd", "tipp": "w: Lippen rund wie zum Pfeifen, kein deutsches W. l ist stumm."}, "yes": {"laut": "jes"}, "you": {"laut": "juu"}, "your": {"laut": "jor"}}; // Aussprache: wort -> {laut, tipp}
+const CLIPS = {}; // word-*/info-* Aufnahmen
 const PHASES = [
   {id:"decode", title:"Dekodieren", passes:1, hint:"Du hörst den Satz auf Englisch, dann Wort für Wort auf Deutsch, dann nochmal Englisch."},
   {id:"active", title:"Aktiv hören", passes:3, hint:"Englisch hören, die Wort-für-Wort-Übersetzung mitlesen oder mitdenken."},
@@ -267,7 +279,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const KEY = "nebenbei-web-v1";
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { S = {}; }
-S.lessons ||= {}; S.device ||= Math.random().toString(36).slice(2, 10); S.rate ||= 1; S.minutes ||= 0;
+S.lessons ||= {}; S.device ||= Math.random().toString(36).slice(2, 10); S.rate ||= 1; if (![1, .85, .7].includes(S.rate)) S.rate = 1; S.minutes ||= 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const prog = id => (S.lessons[id] ||= {phase:0, pass:0, sentence:0, done:false, check:null});
 
@@ -306,7 +318,7 @@ function renderHome() {
 $("lessons").addEventListener("click", e => { const b = e.target.closest(".les"); if (b) openLesson(b.dataset.id); });
 $("go").addEventListener("click", () => { const l = nextLesson(); openLesson(l.id, true); });
 $("toName").addEventListener("click", () => { $("nameIn").value = S.name || ""; show("name"); });
-$("nameForm").addEventListener("submit", e => { e.preventDefault(); const v = $("nameIn").value.trim(); if (v) { S.name = v.slice(0, 30); save(); track("start"); } renderHome(); });
+$("nameForm").addEventListener("submit", e => { e.preventDefault(); const v = $("nameIn").value.trim(); if (v) { S.name = v.slice(0, 30); save(); track("start"); } S.level ? renderHome() : startPlace(true); });
 
 // ---------- Stimmen ----------
 const synth = window.speechSynthesis;
@@ -330,7 +342,7 @@ function fillVoices() {
   $("vEn").innerHTML = opt(voices.enL || [], voices.en); $("vDe").innerHTML = opt(voices.deL || [], voices.de);
 }
 let voiceFrom = "home";
-["toVoice","toVoice2","toVoice3"].forEach(id => $(id).addEventListener("click", () => { voiceFrom = id === "toVoice3" ? "player" : "home"; if (voiceFrom === "player") stop(); fillVoices(); show("voice"); }));
+["toVoice","toVoice2","toVoice3"].filter(id => $(id)).forEach(id => $(id).addEventListener("click", () => { voiceFrom = id === "toVoice3" ? "player" : "home"; if (voiceFrom === "player") stop(); fillVoices(); show("voice"); }));
 $("vBack").addEventListener("click", () => voiceFrom === "player" ? show("player") : renderHome());
 $("vEn").addEventListener("change", e => { S.vEn = e.target.value; save(); pickVoices(); synth && synth.cancel(); speak("Nice to meet you. Where are you from?", "en", 1); });
 $("vDe").addEventListener("change", e => { S.vDe = e.target.value; save(); pickVoices(); synth && synth.cancel(); speak("Schön zu treffen dich. Wo bist du von?", "de", 1); });
@@ -360,7 +372,9 @@ function renderPhases() {
   $("phases").innerHTML = PHASES.map((ph, i) => `<button class="ph ${i === P.phase ? "cur" : i < P.phase ? "ok" : ""}" data-i="${i}">${ph.title}<em>${i < P.phase ? "✓" : i === P.phase ? `${P.pass + 1} von ${ph.passes}` : `${ph.passes}×`}</em></button>`).join("");
   $("pHint").textContent = PHASES[P.phase].hint;
   $("mic").innerHTML = PHASES[P.phase].id === "speak" ? (SR ? (micOn ? "Mikro an: sprich nach jedem Satz nach." : "") : "Laut nachsprechen. (Mithören geht in diesem Browser nicht.)") : "";
-  if (PHASES[P.phase].id === "speak" && SR) { addMicBtn(); } else { $("cSpeed").textContent = S.rate === 1 ? "1×" : S.rate + "×"; $("cSpeed").classList.remove("on"); $("cSpeed").dataset.mode = "speed"; $("cSpeed").setAttribute("aria-label","Tempo"); }
+  $("cSpeed").hidden = !(PHASES[P.phase].id === "speak" && SR);
+  if (!$("cSpeed").hidden) addMicBtn();
+  $("cTempo").textContent = tempoLabel();
 }
 function addMicBtn() {
   const b = $("cSpeed"); b.dataset.mode = "mic"; b.setAttribute("aria-label", "Mithören an/aus");
@@ -390,7 +404,7 @@ function playFile(src, rate) {
   return new Promise(res => { let d = false; const fin = ok => { if (!d) { d = true; res(ok); } };
     AUDIO.muted = false; AUDIO.src = src; AUDIO.playbackRate = rate; AUDIO.onended = () => fin(true); AUDIO.onerror = () => fin(false); AUDIO.play().catch(e => fin(e && e.name === "AbortError")); });
 }
-function say(s, field, lang, rate) { const f = s.audio && s.audio[lang + (field === "decoded" ? "" : "")]; return f ? playFile(f, 1).then(ok => ok ? 0 : speak(field === "decoded" ? s.decoded : s.english, lang, rate)) : speak(field === "decoded" ? s.decoded : s.english, lang, rate); }
+function say(s, field, lang, rate) { const f = s.audio && s.audio[lang + (field === "decoded" ? "" : "")]; return f ? playFile(f, rate).then(ok => ok ? 0 : speak(field === "decoded" ? s.decoded : s.english, lang, rate)) : speak(field === "decoded" ? s.decoded : s.english, lang, rate); }
 function speak(text, lang, rate) {
   return new Promise(res => {
     if (!synth) return setTimeout(res, 1200);
@@ -431,19 +445,68 @@ function grade(i, heard) {
   $("mic").innerHTML = pct > .85 ? "<b>Sehr gut!</b>" : pct > .5 ? "<b>Gut.</b> Die unterstrichenen Wörter nochmal üben." : "Hör nochmal genau hin und sprich langsam nach.";
   return {pct, missed: [...words].filter(w => w.classList.contains("miss")).map(w => w.textContent.replace(/[^A-Za-z']/g, "")).filter(Boolean)};
 }
-// Ruhige Rückmeldung nach dem Nachsprechen: erst Pause (Mikro gibt den Lautsprecher frei), dann langsam
-async function feedback(s, res, my) {
+// ---------- Aussprache-Hilfe ----------
+const normW = w => w.toLowerCase().replace(/’/g, "'").replace(/^[^a-z']+|[^a-z']+$/g, "");
+const clipOf = w => CLIPS["word-" + normW(w).replace(/'/g, "")];
+function showCard(html, cls) { const c = $("card"); c.className = "card " + (cls || ""); c.innerHTML = html; c.hidden = false; }
+function hideCard() { $("card").hidden = true; }
+function sayWord(w, slow) { const f = clipOf(w); return f ? playFile(f, (slow ? .85 : 1) * S.rate) : speak(w, "en", (slow ? .7 : .9) * S.rate); }
+const phr = (k, t) => PHRASES[k] ? playFile(PHRASES[k], 1) : speak(t, "de", .95);
+const INTRO = {title: "Warum klingt Englisch anders, als es geschrieben wird?", text: "Das liegt nicht an dir. Die Schreibweise ist über 500 Jahre alt, die Aussprache hat sich seitdem verändert. Deshalb gilt bei Nebenbei: erst hören, dann lesen. Dein Ohr lernt den Klang wie ein Kind, das Schriftbild kommt von allein.", clip: "info-intro"};
+const AHAS = [
+  {key: "th", title: "Aha: das TH", text: "Gibt es im Deutschen nicht. Zungenspitze leicht zwischen die Zähne und die Luft durchlassen.", clip: "info-aha-th", ex: ["the", "thank"]},
+  {key: "w", title: "Aha: das englische W", text: "Lippen rund wie zum Pfeifen, dann öffnen. Klingt fast wie ein kurzes U, nicht wie unser W.", clip: "info-aha-w", ex: ["what", "where"]},
+  {key: "r", title: "Aha: das englische R", text: "Nicht rollen und nicht im Hals. Die Zunge biegt sich leicht nach hinten und berührt nichts.", clip: "info-aha-r", ex: ["are", "morning"]}
+];
+async function info(x, my) {
+  showCard(`<h3>${esc(x.title)}</h3><div>${esc(x.text)}</div>`, "info");
+  await (CLIPS[x.clip] ? playFile(CLIPS[x.clip], 1) : speak(x.text, "de", 1));
+  for (const w of x.ex || []) { if (my !== runId) return; await wait(500); await sayWord(w, true); }
+  await wait(600); hideCard();
+}
+function newAha(sentence) {
+  S.aha ||= [];
+  const words = sentence.split(" ");
+  return AHAS.find(a => !S.aha.includes(a.key) && words.some(w => ((SAY[normW(w)] || {}).tipp || "").startsWith(a.key + ":")));
+}
+// Ein Wort üben: groß zeigen, 2x vorsprechen, „Jetzt du.“, zuhören – bis zu 3 Runden.
+async function practiceWord(word, my) {
   const ok = () => my === runId && playing;
-  const phr = (k, t) => PHRASES[k] ? playFile(PHRASES[k], 1) : speak(t, "de", .9);
-  await wait(900); if (!ok()) return;
-  if (res.pct > .85) { await phr("sehr-gut", "Sehr gut."); await wait(1200); return; }
-  await phr(res.pct > .5 ? "gut-nur-noch" : "achte-auf", res.pct > .5 ? "Gut. Nur noch:" : "Achte auf:"); if (!ok()) return;
-  await wait(400);
-  for (const w of res.missed.slice(0, 3)) { if (!ok()) return; await speak(w, "en", .75); await wait(500); }
-  if (!ok()) return;
-  await phr("nochmal-satz", "Nochmal der ganze Satz."); await wait(500); if (!ok()) return;
-  await (s.audio && s.audio.en ? playFile(s.audio.en, 1) : speak(s.english, "en", .75));
-  await wait(1800);
+  const e = SAY[normW(word)] || {};
+  for (let round = 1; round <= 3; round++) {
+    const draw = st => showCard(`<div class="wd">${esc(word.replace(/[^A-Za-z']/g, "").toUpperCase())}</div><div class="lt">sprich: „${esc(e.laut || normW(word))}“</div>${e.tipp ? `<div class="tp">${esc(e.tipp)}</div>` : ""}<div class="ft">${st}<span>Runde ${round} von 3</span></div>`);
+    draw("<span>Hör zu</span>");
+    await sayWord(word, true); if (!ok()) return; await wait(600);
+    await sayWord(word, true); if (!ok()) return; await wait(500);
+    if (!micOn) { await wait(2200); hideCard(); return; }
+    await phr("jetzt-du", "Jetzt du."); if (!ok()) return;
+    draw("<b>● Jetzt du</b>");
+    const heard = await listen(word, 2800); if (!ok()) return;
+    if (heard === null) { hideCard(); return; }
+    await wait(600);
+    if (norm(heard).split(" ").includes(normW(word))) { await phr("gut", "Gut."); await wait(500); hideCard(); return; }
+    if (round < 3) { await phr("nochmal", "Nochmal."); await wait(500); }
+  }
+  hideCard();
+}
+
+// Ruhige Rückmeldung nach dem Nachsprechen: erst Pause (Mikro gibt den Lautsprecher frei), dann langsam
+async function feedback(s, res, my, attempt) {
+  // Rückgabe: true = Satz nochmal versuchen
+  const ok = () => my === runId && playing;
+  await wait(900); if (!ok()) return false;
+  if (res.pct > .85) { await phr(["gut", "sehr-gut", "prima"][Math.floor(Math.random() * 3)], "Gut."); await wait(1000); return false; }
+  if (res.pct > .5) {
+    if (res.missed[0]) { await phr("gut-nur-noch", "Gut. Nur noch:"); await wait(400); await practiceWord(res.missed[0], my); }
+    else { await phr("gut", "Gut."); await wait(800); }
+    return false;
+  }
+  if (attempt === 0) {
+    if (res.missed[0]) { await phr("achte-auf", "Achte auf:"); await wait(400); await practiceWord(res.missed[0], my); if (!ok()) return false; await phr("nochmal-satz", "Nochmal der ganze Satz."); }
+    else await phr("nochmal", "Nochmal.");
+    await wait(500); return true;
+  }
+  await phr("weiter", "Weiter geht's."); await wait(700); return false;
 }
 
 async function play() {
@@ -454,17 +517,24 @@ async function play() {
   try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch {}
   // iOS: Sprachausgabe im Klick freischalten
   if (synth) { synth.cancel(); synth.resume(); }
+  if (!S.intro) { S.intro = 1; save(); await info(INTRO, my); if (my !== runId) return; await wait(500); }
   while (playing && my === runId) {
     const s = L.sentences[P.sentence], ph = PHASES[P.phase].id, r = S.rate;
     mark();
-    if (ph === "decode") { await say(s, "english", "en", .9 * r); if (my !== runId) break; await wait(350); await say(s, "decoded", "de", 1); if (my !== runId) break; await wait(350); await say(s, "english", "en", .9 * r); await wait(800); }
-    else if (ph === "active") { await say(s, "english", "en", .9 * r); if (my !== runId) break; await wait(300); await say(s, "decoded", "de", 1); await wait(600); }
-    else if (ph === "passive") { await say(s, "english", "en", .95 * r); await wait(650); }
-    else { await say(s, "english", "en", .9 * r); if (my !== runId) break;
-      if (micOn && PHRASES["jetzt-du"]) { await wait(300); if (my !== runId) break; await playFile(PHRASES["jetzt-du"], 1); }
-      const ms = 1500 + s.english.split(" ").length * 550;
-      const heard = await listen(s.english, ms);
-      if (heard !== null && my === runId) { const res = grade(P.sentence, heard); await feedback(s, res, my); } else if (!micOn) await wait(300);
+    if (ph === "decode") { const aha = newAha(s.english); if (aha) { S.aha.push(aha.key); save(); await info(aha, my); if (my !== runId) break; await wait(400); } }
+    if (ph === "decode") { await say(s, "english", "en", r); if (my !== runId) break; await wait(350); await say(s, "decoded", "de", r); if (my !== runId) break; await wait(350); await say(s, "english", "en", r); await wait(800); }
+    else if (ph === "active") { await say(s, "english", "en", r); if (my !== runId) break; await wait(300); await say(s, "decoded", "de", r); await wait(600); }
+    else if (ph === "passive") { await say(s, "english", "en", r); await wait(650); }
+    else {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        await say(s, "english", "en", attempt ? .85 * r : r); if (my !== runId) break;
+        if (micOn) { await wait(300); if (my !== runId) break; await phr("jetzt-du", "Jetzt du."); if (my !== runId) break; }
+        const ms = (1500 + s.english.split(" ").length * 550) / r;
+        const heard = await listen(s.english, ms);
+        if (heard === null || my !== runId) { if (!micOn) await wait(300); break; }
+        const res = grade(P.sentence, heard);
+        if (!(await feedback(s, res, my, attempt))) break;
+      }
     }
     if (my !== runId || !playing) break;
     advance();
@@ -472,7 +542,7 @@ async function play() {
   }
 }
 function tick() { if (playStart) { S.minutes += (Date.now() - playStart) / 60000; playStart = playing ? Date.now() : 0; save(); } }
-function stop() { runId++; tick(); playStart = 0; setPlay(false); if (synth) synth.cancel(); try { AUDIO.pause(); } catch {} try { wakeLock && wakeLock.release(); } catch {} wakeLock = null; }
+function stop() { runId++; hideCard(); tick(); playStart = 0; setPlay(false); if (synth) synth.cancel(); try { AUDIO.pause(); } catch {} try { wakeLock && wakeLock.release(); } catch {} wakeLock = null; }
 
 function advance() {
   P.sentence++;
@@ -495,8 +565,12 @@ $("cPrev").addEventListener("click", () => { const w = playing; stop(); if (P.se
 $("cNext").addEventListener("click", () => { const w = playing; stop(); advance(); if (L && !$("player").hidden) { mark(); if (w) play(); } });
 $("cSpeed").addEventListener("click", () => {
   const b = $("cSpeed");
-  if (b.dataset.mode === "mic") { micOn = !micOn; S.mic = micOn; save(); addMicBtn(); $("mic").textContent = micOn ? "Mikro an: sprich nach jedem Satz nach." : ""; return; }
-  S.rate = S.rate === 1 ? .8 : S.rate === .8 ? 1.15 : 1; save(); b.textContent = S.rate + "×";
+  micOn = !micOn; S.mic = micOn; save(); addMicBtn(); $("mic").textContent = micOn ? "Mikro an: sprich nach jedem Satz nach." : "";
+});
+function tempoLabel() { return S.rate === 1 ? "Normal" : S.rate === .85 ? "Langsam" : "Sehr langsam"; }
+$("cTempo").addEventListener("click", () => {
+  const st = [1, .85, .7]; S.rate = st[(st.indexOf(S.rate) + 1) % 3]; save(); $("cTempo").textContent = tempoLabel();
+  if (playing) { stop(); play(); }
 });
 $("pBack").addEventListener("click", () => { stop(); renderHome(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) tick(); });
@@ -532,14 +606,15 @@ function finishLesson() {
   $("dTitle").textContent = `Lektion ${L.number} geschafft!`;
   const n = LESSONS.find(l => !prog(l.id).done);
   $("dText").textContent = n ? `Als Nächstes: Lektion ${n.number}, ${n.title}.` : "Du hast alle Lektionen der Testversion durch. Danke fürs Testen!";
-  $("dNext").hidden = !n; $("dNext").onclick = () => n && openLesson(n.id, true);
+  $("dNext").textContent = "Nächste Lektion"; $("dNext").hidden = !n; $("dNext").onclick = () => n && openLesson(n.id, true);
   show("done");
 }
 $("dHome").addEventListener("click", () => renderHome());
 
 // ---------- Einstufung ----------
 let Q = 0, qScore = {};
-function startPlace() { Q = 0; qScore = {}; show("place"); askPlace(); }
+let placeFirst = false;
+function startPlace(first) { placeFirst = first === true; $("plBack").hidden = placeFirst; $("plIntro").hidden = !placeFirst; Q = 0; qScore = {}; show("place"); askPlace(); }
 function askPlace() {
   const q = PLACEMENT[Q];
   $("plProg").style.width = (Q / PLACEMENT.length * 100) + "%";
@@ -562,7 +637,7 @@ function endPlace() {
   const n = nextLesson(); $("dNext").hidden = false; $("dNext").textContent = "Jetzt lernen"; $("dNext").onclick = () => openLesson(n.id, true);
   show("done");
 }
-$("toPlace").addEventListener("click", startPlace);
+$("toPlace").addEventListener("click", () => startPlace(false));
 $("plBack").addEventListener("click", () => renderHome());
 
 // ---------- Freund einladen ----------
@@ -597,7 +672,7 @@ Dein persönlicher Link: ${url}`;
 // ---------- Start ----------
 if (location.hash === "#links") show("links");
 else if (!S.name) show("name");
-else { if (!S.started) { S.started = 1; save(); track("start"); } renderHome(); }
+else { if (!S.started) { S.started = 1; save(); track("start"); } S.level ? renderHome() : startPlace(true); }
 if (!S.started && S.name) {}
 $("nameForm").addEventListener("submit", () => { S.started = 1; save(); });
 window.addEventListener("hashchange", () => { if (location.hash === "#links") show("links"); });
