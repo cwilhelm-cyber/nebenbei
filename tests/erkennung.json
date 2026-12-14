@@ -1,0 +1,229 @@
+{
+ "_info": "Richtig gesprochene Sätze, wie Spracherkenner sie schreiben. Alle müssen voll zählen.",
+ "brian_aufnahmen": [
+  [
+   "Hi, my name is Tom.",
+   "Hi, my name is Tom."
+  ],
+  [
+   "Nice to meet you.",
+   "Nice to meet you."
+  ],
+  [
+   "Where are you from?",
+   "Where are you from?"
+  ],
+  [
+   "I am from Germany.",
+   "I am from Germany."
+  ],
+  [
+   "I live in a small town near Munich.",
+   "I live in a small town near Munich."
+  ],
+  [
+   "What do you do?",
+   "What do you do?"
+  ],
+  [
+   "I work with machines.",
+   "I work with machines."
+  ],
+  [
+   "How long have you been here?",
+   "How long have you been here?"
+  ],
+  [
+   "Just two days.",
+   "Just two days."
+  ],
+  [
+   "See you later!",
+   "See you later."
+  ],
+  [
+   "Good morning, what can I get you?",
+   "Good morning. What can I get you?"
+  ],
+  [
+   "I would like a coffee, please.",
+   "I would like a coffee please."
+  ],
+  [
+   "With milk or black?",
+   "with milk or black."
+  ],
+  [
+   "With a little milk, no sugar.",
+   "with a little milk, no sugar."
+  ],
+  [
+   "Anything else?",
+   "Anything else?"
+  ],
+  [
+   "Yes, a piece of that cake, please.",
+   "Yes, a piece of that cake please."
+  ],
+  [
+   "For here or to go?",
+   "for here or to go."
+  ],
+  [
+   "To go, please.",
+   "To go, please."
+  ],
+  [
+   "That's six fifty.",
+   "That's 650."
+  ],
+  [
+   "Can I pay by card?",
+   "Can I pay by card?"
+  ],
+  [
+   "Sure, here is your receipt.",
+   "Sure here is your receipt."
+  ],
+  [
+   "Thank you, have a nice day!",
+   "Thank you, have a nice day."
+  ],
+  [
+   "Excuse me, can you help me?",
+   "Excuse me, can you help me?"
+  ],
+  [
+   "I'm looking for the train station.",
+   "I'm looking for the train station."
+  ],
+  [
+   "Is it far from here?",
+   "Is it far from here?"
+  ],
+  [
+   "No, it's about ten minutes on foot.",
+   "No, it's about 10 minutes on foot."
+  ],
+  [
+   "Go straight ahead and turn left at the lights.",
+   "Go straight ahead and turn left at the lights."
+  ],
+  [
+   "Then take the second street on the right.",
+   "Then take the second street on the right."
+  ],
+  [
+   "You can't miss it.",
+   "You can't miss it."
+  ],
+  [
+   "Is there a bus as well?",
+   "Is there a bus as well?"
+  ],
+  [
+   "Yes, the number five stops right there.",
+   "Yes, the number five stops right there."
+  ],
+  [
+   "Thanks a lot, that's very kind of you.",
+   "Thanks a lot, that's very kind of you."
+  ]
+ ],
+ "typische_schreibweisen": [
+  [
+   "I am from Germany.",
+   "I'm from Germany"
+  ],
+  [
+   "I'm looking for the train station.",
+   "I am looking for the train station"
+  ],
+  [
+   "That's six fifty.",
+   "that's $6.50"
+  ],
+  [
+   "That's six fifty.",
+   "that is 6.50"
+  ],
+  [
+   "Just two days.",
+   "just 2 days"
+  ],
+  [
+   "No, it's about ten minutes on foot.",
+   "no it's about 10 minutes on foot"
+  ],
+  [
+   "Yes, the number five stops right there.",
+   "yes the number 5 stops right there"
+  ],
+  [
+   "For here or to go?",
+   "4 here or to go"
+  ],
+  [
+   "To go, please.",
+   "2 go please"
+  ],
+  [
+   "Nice to meet you.",
+   "nice to meat you"
+  ],
+  [
+   "Yes, a piece of that cake, please.",
+   "yes a peace of that cake please"
+  ],
+  [
+   "Can I pay by card?",
+   "can I pay buy card"
+  ],
+  [
+   "Hi, my name is Tom.",
+   "hey my name is Tom"
+  ],
+  [
+   "You can't miss it.",
+   "you can’t miss it"
+  ],
+  [
+   "See you later!",
+   "see ya later"
+  ],
+  [
+   "I work with machines.",
+   "I work with machine"
+  ],
+  [
+   "Go straight ahead and turn left at the lights.",
+   "go straight ahead and turn left at the light"
+  ],
+  [
+   "Is there a bus as well?",
+   "is their a bus as well"
+  ],
+  [
+   "Then take the second street on the right.",
+   "then take the 2nd street on the right"
+  ]
+ ],
+ "echte_fehler": [
+  [
+   "Nice to meet you.",
+   "nice to"
+  ],
+  [
+   "That's six fifty.",
+   "that's sixty"
+  ],
+  [
+   "Where are you from?",
+   "we are"
+  ],
+  [
+   "Where are you from?",
+   ""
+  ]
+ ]
+}

@@ -424,10 +424,11 @@ function listen(expected, ms) {
   return new Promise(res => {
     if (!SR || !micOn) return wait(ms).then(() => res(null));
     let rec; try { rec = new SR(); } catch { return wait(ms).then(() => res(null)); }
-    rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 5;
+    rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = true; // kurze Denkpause beendet das Zuhören nicht
     let heard = [""], ended = false;
     const end = () => { if (ended) return; ended = true; try { rec.stop(); } catch {} res(heard); };
-    rec.onresult = e => { const rs = Array.from(e.results); heard = [0, 1, 2, 3, 4].map(k => rs.map(r => (r[k] || r[0]).transcript).join(" ")); $("mic").innerHTML = `Ich höre: <b>${esc(heard[0])}</b>`; };
+    rec.onresult = e => { const rs = Array.from(e.results); heard = [0, 1, 2, 3, 4].map(k => rs.map(r => (r[k] || r[0]).transcript).join(" ")); $("mic").innerHTML = `Ich höre: <b>${esc(heard[0])}</b>`;
+      if (expected && matchWords(expected.split(" "), heard).every(Boolean)) setTimeout(end, 500); }; // alles gesagt: nicht warten
     rec.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { micOn = false; addMicBtn(); $("mic").textContent = "Mikro nicht erlaubt. Einfach laut nachsprechen, es geht trotzdem weiter."; } end(); };
     rec.onend = end;
     $("mic").textContent = "Jetzt du …";
@@ -538,7 +539,7 @@ async function practiceWord(word, my) {
     if (!micOn) { await wait(2200); hideCard(); return; }
     await phr("jetzt-du", "Jetzt du."); if (!ok()) return;
     draw("<b>● Jetzt du</b>");
-    const heard = await listen(word, 2800); if (!ok()) return;
+    const heard = await listen(word, 3500); if (!ok()) return;
     if (heard === null) { hideCard(); return; }
     await wait(600);
     if (matchWords([word], heard)[0]) { await phr("gut", "Gut."); await wait(500); hideCard(); return; }
@@ -586,7 +587,7 @@ async function play() {
       for (let attempt = 0; attempt < 2; attempt++) {
         await say(s, "english", "en", attempt ? .85 * r : r); if (my !== runId) break;
         if (micOn) { await wait(300); if (my !== runId) break; await phr("jetzt-du", "Jetzt du."); if (my !== runId) break; }
-        const ms = (1500 + s.english.split(" ").length * 550) / r;
+        const ms = (2500 + s.english.split(" ").length * 800) / r; // Zeit für Anfänger; endet früher, sobald alles gesagt ist
         const heard = await listen(s.english, ms);
         if (heard === null || my !== runId) { if (!micOn) await wait(300); break; }
         const res = grade(P.sentence, heard);
